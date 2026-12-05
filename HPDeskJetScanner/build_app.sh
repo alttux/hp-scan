@@ -172,18 +172,35 @@ if [ "${PACKAGE_RELEASE}" = "1" ]; then
     mkdir -p "${DMG_STAGE}"
     cp -R "${APP_BUNDLE}" "${DMG_STAGE}/"
     ln -s /Applications "${DMG_STAGE}/Applications"
-    if diskutil image create from --help >/dev/null 2>&1; then
-        diskutil image create from --volumeName "${APP_NAME} ${APP_VERSION}" \
-            --format UDZO \
-            "${DMG_STAGE}" \
-            "${DIST_DIR}/${DMG_NAME}"
-    else
-        hdiutil create -volname "${APP_NAME} ${APP_VERSION}" \
+
+    DMG_CREATED=0
+    for attempt in 1 2 3 4; do
+        rm -f "${DIST_DIR}/${DMG_NAME}"
+        if diskutil image create from --help >/dev/null 2>&1; then
+            if diskutil image create from --volumeName "${APP_NAME} ${APP_VERSION}" \
+                --format UDZO \
+                "${DMG_STAGE}" \
+                "${DIST_DIR}/${DMG_NAME}"; then
+                DMG_CREATED=1
+                break
+            fi
+        fi
+        if hdiutil create -volname "${APP_NAME} ${APP_VERSION}" \
             -srcfolder "${DMG_STAGE}" \
             -ov -format UDZO \
-            "${DIST_DIR}/${DMG_NAME}"
-    fi
+            "${DIST_DIR}/${DMG_NAME}"; then
+            DMG_CREATED=1
+            break
+        fi
+        echo "DMG creation attempt ${attempt} failed, retrying in 3s..."
+        sleep 3
+    done
     rm -rf "${DMG_STAGE}"
+
+    if [ "${DMG_CREATED}" != "1" ]; then
+        echo "Error: failed to create ${DMG_NAME} after 4 attempts" >&2
+        exit 1
+    fi
 
     (cd "${DIST_DIR}" && shasum -a 256 "${ZIP_NAME}" "${DMG_NAME}" > SHA256SUMS.txt)
     echo "=== Release artifacts ready in ${DIST_DIR} ==="
