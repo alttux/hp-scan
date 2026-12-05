@@ -68,7 +68,7 @@ struct HPDeskJetScannerApp: App {
         WindowGroup("HP DeskJet Scanner") {
             ContentView()
         }
-        .defaultSize(width: 1050, height: 720)
+        .defaultSize(width: 1100, height: 760)
         .windowStyle(.titleBar)
         .windowToolbarStyle(.unified)
         .commands {

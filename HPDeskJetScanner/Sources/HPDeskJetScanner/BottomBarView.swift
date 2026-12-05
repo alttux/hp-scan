@@ -3,131 +3,101 @@ import SwiftUI
 
 public struct BottomBarView: View {
     @ObservedObject var state = AppState.shared
-    
+
     public init() {}
-    
+
     public var body: some View {
-        VStack(spacing: 0) {
-            Divider()
-            
-            // Buttons Row
-            HStack(spacing: 12) {
-                // Button 1: Preview
-                Button {
-                    state.startScan(isPreview: true)
-                } label: {
-                    Text("Просмотр")
-                        .font(.system(size: 13, weight: .regular))
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
+        VStack(spacing: 8) {
+            if state.showSuccessToast {
+                HStack(spacing: 6) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundColor(.green)
+                    Text(state.successToastText)
+                        .font(.system(size: 12, weight: .medium))
                 }
-                .buttonStyle(.bordered)
-                .disabled(state.isScanning || !state.isDeviceConnected)
-                
-                // Button 2: Scan (Primary Highlighted Amber/Yellow like VueScan)
-                Button {
-                    state.startScan(isPreview: false)
-                } label: {
-                    Text("Сканировать")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(.black)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 4)
-                }
-                .background(
-                    RoundedRectangle(cornerRadius: 6)
-                        .fill(state.isScanning || !state.isDeviceConnected ? Color.gray.opacity(0.3) : Color(red: 0.98, green: 0.73, blue: 0.02))
-                )
-                .buttonStyle(.plain)
-                .disabled(state.isScanning || !state.isDeviceConnected)
-                
-                // Button 3: Save
-                Button {
-                    state.saveDocument()
-                } label: {
-                    Text("Сохранить")
-                        .font(.system(size: 13, weight: .regular))
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                }
-                .buttonStyle(.bordered)
-                .disabled(state.scannedPages.isEmpty)
-                
-                // Button 4: Scan+ (Append page to multi-page document)
-                Button {
-                    state.startScan(isPreview: false)
-                } label: {
-                    Text("Сканировать+")
-                        .font(.system(size: 13, weight: .regular))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                }
-                .buttonStyle(.bordered)
-                .disabled(state.isScanning || !state.isDeviceConnected || state.scannedPages.isEmpty)
-                .help("Отсканировать следующую страницу и добавить в документ")
-                
-                // Button 5: Clear
-                Button {
-                    state.clearAllPages()
-                } label: {
-                    Text("Сброс")
-                        .font(.system(size: 13, weight: .regular))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                }
-                .buttonStyle(.bordered)
-                .disabled(state.scannedPages.isEmpty)
-                
-                Spacer()
-                
-                if state.showSuccessToast {
-                    HStack(spacing: 6) {
-                        Image(systemName: "checkmark.circle.fill")
-                            .foregroundColor(.green)
-                        Text(state.successToastText)
-                            .font(.system(size: 12, weight: .medium))
-                    }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(Color.green.opacity(0.12))
-                    .cornerRadius(6)
-                    .transition(.opacity)
-                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 7)
+                .liquidGlassCapsule(tint: Color.green.opacity(0.22))
+                .transition(.move(edge: .bottom).combined(with: .opacity))
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .background(Color(nsColor: .windowBackgroundColor))
-            
-            Divider()
-            
-            // Status bar footer (matching VueScan layout)
-            HStack {
+
+            LiquidGlassGroup(spacing: 10) {
+                HStack(spacing: 10) {
+                    Button {
+                        state.startScan(isPreview: true)
+                    } label: {
+                        Label("Просмотр", systemImage: "eye")
+                            .font(.system(size: 13, weight: .medium))
+                    }
+                    .liquidGlassButton()
+                    .disabled(state.isScanning || !state.isDeviceConnected)
+
+                    Button {
+                        state.startScan(isPreview: false)
+                    } label: {
+                        Label("Сканировать", systemImage: "scanner.fill")
+                            .font(.system(size: 13, weight: .semibold))
+                    }
+                    .liquidGlassButton(prominent: true)
+                    .tint(Color(red: 0.96, green: 0.68, blue: 0.05))
+                    .disabled(state.isScanning || !state.isDeviceConnected)
+
+                    Button {
+                        state.saveDocument()
+                    } label: {
+                        Label("Сохранить", systemImage: "square.and.arrow.down")
+                            .font(.system(size: 13, weight: .medium))
+                    }
+                    .liquidGlassButton()
+                    .disabled(state.scannedPages.isEmpty)
+
+                    Button {
+                        state.startScan(isPreview: false)
+                    } label: {
+                        Label("Сканировать+", systemImage: "doc.badge.plus")
+                            .font(.system(size: 13, weight: .medium))
+                    }
+                    .liquidGlassButton()
+                    .disabled(state.isScanning || !state.isDeviceConnected || state.scannedPages.isEmpty)
+                    .help("Отсканировать следующую страницу и добавить в документ")
+
+                    Button {
+                        state.clearAllPages()
+                    } label: {
+                        Text("Сброс")
+                            .font(.system(size: 13, weight: .medium))
+                    }
+                    .liquidGlassButton()
+                    .disabled(state.scannedPages.isEmpty)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .liquidGlassCapsule()
+            }
+
+            // Compact translucent status footer
+            HStack(spacing: 16) {
                 Text(state.isScanning
                      ? state.scanStatusMessage
-                     : "Нажмите «Просмотр», настройте рамку, нажмите «Сканировать»")
+                     : (state.isDeviceConnected
+                        ? "HP Deskjet F2400 готов к работе"
+                        : "Сканер не подключен"))
                     .font(.system(size: 11))
                     .foregroundColor(.secondary)
                     .lineLimit(1)
-                
+
                 Spacer()
-                
-                Text(state.isDeviceConnected
-                     ? "Источник: HP Deskjet F2400, Непрозрачный носитель"
-                     : "Сканер не подключен")
-                    .font(.system(size: 11))
-                    .foregroundColor(.secondary)
-                    .lineLimit(1)
-                
-                Spacer()
-                
+
                 Text(state.currentMetricsText)
                     .font(.system(size: 11, design: .monospaced))
                     .foregroundColor(.secondary)
                     .lineLimit(1)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 4)
-            .background(Color(nsColor: .controlBackgroundColor))
+            .padding(.horizontal, 18)
+            .padding(.bottom, 6)
         }
+        .padding(.horizontal, 14)
+        .padding(.top, 4)
+        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: state.showSuccessToast)
     }
 }

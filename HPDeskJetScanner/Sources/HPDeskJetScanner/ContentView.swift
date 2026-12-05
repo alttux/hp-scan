@@ -3,22 +3,24 @@ import SwiftUI
 
 public struct ContentView: View {
     @ObservedObject var state = AppState.shared
-    
+    @State private var columnVisibility: NavigationSplitViewVisibility = .all
+
     public init() {}
-    
+
     public var body: some View {
-        VStack(spacing: 0) {
-            HSplitView {
-                SidebarTabsView()
-                    .frame(minWidth: 320, idealWidth: 360, maxWidth: 450)
-                
+        NavigationSplitView(columnVisibility: $columnVisibility) {
+            SidebarTabsView()
+                .navigationSplitViewColumnWidth(min: 310, ideal: 345, max: 420)
+        } detail: {
+            ZStack(alignment: .bottom) {
                 CanvasView()
-                    .frame(minWidth: 480)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                BottomBarView()
             }
-            
-            BottomBarView()
         }
-        .frame(minWidth: 900, idealWidth: 1050, minHeight: 640, idealHeight: 740)
+        .navigationSplitViewStyle(.balanced)
+        .frame(minWidth: 940, idealWidth: 1100, minHeight: 660, idealHeight: 760)
         .alert(isPresented: $state.showErrorAlert) {
             Alert(
                 title: Text("Ошибка сканирования"),

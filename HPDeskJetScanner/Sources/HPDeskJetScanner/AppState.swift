@@ -10,8 +10,30 @@ public enum SidebarTab: String, CaseIterable, Identifiable {
     case color = "Цвет"
     case output = "На выходе"
     case settings = "Настройки"
-    
+
     public var id: String { rawValue }
+
+    public var shortTitle: String {
+        switch self {
+        case .input: return "Вход"
+        case .crop: return "Обрезка"
+        case .filter: return "Фильтр"
+        case .color: return "Цвет"
+        case .output: return "Выход"
+        case .settings: return "Инфо"
+        }
+    }
+
+    public var symbolName: String {
+        switch self {
+        case .input: return "scanner"
+        case .crop: return "crop"
+        case .filter: return "camera.filters"
+        case .color: return "paintpalette"
+        case .output: return "square.and.arrow.down"
+        case .settings: return "info.circle"
+        }
+    }
 }
 
 public enum PaperSize: String, CaseIterable, Identifiable {
