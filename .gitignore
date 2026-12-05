@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Swift / Xcode
+HPDeskJetScanner/.build/
+HPDeskJetScanner/.swiftpm/
+HPDeskJetScanner/*.xcodeproj/
+HPDeskJetScanner/*.xcworkspace/
+HPDeskJetScanner/*.app/
+HPDeskJetScanner/dist/
+*.dmg
+*.zip
+
+# Local scan outputs
+scan.jpg
+scan.pdf
+app_test_scan.jpg
+app_test_scan.pdf
